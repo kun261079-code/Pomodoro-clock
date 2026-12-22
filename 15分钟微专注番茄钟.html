@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>15:00 · 微专注</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* 自定义主题变量：默认温暖米白护眼浅色主题 */
+    :root {
+      --bg: #F6F4EF;
+      --surface: #FFFFFF;
+      --surface-subtle: #EEEBE3;
+      --text-primary: #2D302E;
+      --text-secondary: #686E69;
+      --text-muted: #939894;
+      --border: #E4E0D6;
+      /* 鼠尾草绿（专注）与 陶土橙（休息） */
+      --accent-focus: #5F7A61;
+      --accent-focus-hover: #4F6851;
+      --accent-focus-soft: rgba(95, 122, 97, 0.12);
+      --accent-break: #C47A5B;
+      --accent-break-hover: #B0694B;
+      --accent-break-soft: rgba(196, 122, 91, 0.12);
+      --ring-track: #E5E1D8;
+      --shadow: 0 10px 30px -12px rgba(45, 48, 46, 0.08);
+    }
+
+    /* 深色护眼主题 */
+    [data-theme="dark"] {
+      --bg: #1E211F;
+      --surface: #272B28;
+      --surface-subtle: #313632;
+      --text-primary: #E8E6E1;
+      --text-secondary: #A9AEA9;
+      --text-muted: #767C77;
+      --border: #383E3A;
+      --accent-focus: #84A586;
+      --accent-focus-hover: #96B598;
+      --accent-focus-soft: rgba(132, 165, 134, 0.16);
+      --accent-break: #D69174;
+      --accent-break-hover: #E0A288;
+      --accent-break-soft: rgba(214, 145, 116, 0.16);
+      --ring-track: #353B37;
+      --shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      transition: background-color 0.3s ease, color 0.3s ease;
+      margin: 0;
+      min-height: 100vh;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum";
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .subtle-bg {
+      background-color: var(--surface-subtle);
+    }
+
+    .text-secondary {
+      color: var(--text-secondary);
+    }
+
+    .text-muted {
+      color: var(--text-muted);
+    }
+
+    .border-theme {
+      border-color: var(--border);
+    }
+
+    /* 状态强调色切换 */
+    body[data-phase="focus"] {
+      --accent: var(--accent-focus);
+      --accent-hover: var(--accent-focus-hover);
+      --accent-soft: var(--accent-focus-soft);
+    }
+
+    body[data-phase="break"] {
+      --accent: var(--accent-break);
+      --accent-hover: var(--accent-break-hover);
+      --accent-soft: var(--accent-break-soft);
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #FFFFFF;
+      transition: background-color 0.2s ease, transform 0.1s ease, opacity 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      background-color: var(--surface-subtle);
+      color: var(--text-primary);
+      transition: background-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      opacity: 0.85;
+    }
+
+    .mode-tab {
+      color: var(--text-secondary);
+      transition: all 0.2s ease;
+    }
+
+    .mode-tab.active {
+      background-color: var(--surface);
+      color: var(--text-primary);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      font-weight: 600;
+    }
+
+    .ring-track {
+      stroke: var(--ring-track);
+      transition: stroke 0.3s ease;
+    }
+
+    .ring-progress {
+      stroke: var(--accent);
+      transition: stroke-dashoffset 0.35s linear, stroke 0.35s ease;
+    }
+
+    .badge-accent {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .input-clean {
+      background-color: transparent;
+      color: var(--text-primary);
+      border-bottom: 1.5px solid var(--border);
+      transition: border-color 0.2s ease;
+    }
+
+    .input-clean:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .input-clean::placeholder {
+      color: var(--text-muted);
+    }
+
+    /* 进度圆点 */
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      background-color: var(--ring-track);
+      transition: background-color 0.3s ease, transform 0.2s ease;
+    }
+
+    .dot.filled {
+      background-color: var(--accent-focus);
+      transform: scale(1.08);
+    }
+
+    /* 折叠面板过渡 */
+    .collapse-content {
+      overflow: hidden;
+      transition: max-height 0.3s ease, opacity 0.25s ease;
+    }
+
+    /* 自定义滚动条 */
+    .notes-list::-webkit-scrollbar {
+      width: 5px;
+    }
+    .notes-list::-webkit-scrollbar-thumb {
+      background-color: var(--border);
+      border-radius: 999px;
+    }
+
+    /* 非阻塞提示卡片入场 */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-toast {
+      animation: fadeSlideUp 0.28s ease forwards;
+    }
+  </style>
+</head>
+<body data-phase="focus" data-theme="light" class="flex flex-col items-center justify-between px-4 py-6 sm:px-6 lg:py-8">
+
+  <!-- 顶部栏：标题、模式说明与功能按钮 -->
+  <header class="w-full max-w-4xl flex flex-wrap items-center justify-between gap-3 mb-6">
+    <div class="flex items-center gap-2.5">
+      <div class="w-2.5 h-2.5 rounded-full" style="background-color: var(--accent);"></div>
+      <h1 class="text-base sm:text-lg font-semibold tracking-wide">微专注</h1>
+      <span class="hidden sm:inline-block text-xs px-2 py-0.5 rounded-full badge-accent font-medium">
+        低启动门槛 · 防走神
+      </span>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <!-- 提示音开关与试听 -->
+      <div class="flex items-center rounded-full subtle-bg p-1">
+        <button id="muteBtn" type="button" title="开启/静音提示音"
+          class="px-2.5 py-1 rounded-full text-xs flex items-center gap-1.5 text-secondary hover:opacity-80 transition">
+          <svg id="soundOnIcon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="soundOffIcon" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+          <span id="muteLabel" class="hidden sm:inline">声音开</span>
+        </button>
+        <button id="testSoundBtn" type="button" title="试听提示音"
+          class="px-2 py-1 rounded-full text-xs text-muted hover:text-secondary transition">
+          试听
+        </button>
+      </div>
+
+      <!-- 桌面通知开关 -->
+      <button id="notifyBtn" type="button" title="开启桌面通知提醒"
+        class="p-2 rounded-full subtle-bg text-secondary hover:opacity-80 transition flex items-center gap-1 text-xs">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+        </svg>
+        <span id="notifyLabel" class="hidden md:inline">通知</span>
+      </button>
+
+      <!-- 浅色/深色主题切换 -->
+      <button id="themeBtn" type="button" title="切换浅色/深色护眼模式"
+        class="p-2 rounded-full subtle-bg text-secondary hover:opacity-80 transition">
+        <svg id="moonIcon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+        <svg id="sunIcon" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- 主内容区：桌面端并排/居中，移动端纵向 -->
+  <main class="w-full max-w-4xl flex-1 flex flex-col lg:flex-row items-center lg:items-start justify-center gap-6">
+
+    <!-- 左侧/主计时器卡片 -->
+    <section class="w-full max-w-md card rounded-3xl p-6 sm:p-8 flex flex-col items-center">
+
+      <!-- 模式切换标签 -->
+      <nav aria-label="专注模式选择" class="w-full subtle-bg rounded-2xl p-1 grid grid-cols-4 gap-1 mb-5">
+        <button type="button" data-mode="micro" class="mode-tab active py-2 rounded-xl text-xs sm:text-sm flex flex-col items-center leading-tight">
+          <span>微专注</span>
+          <span class="text-[10px] opacity-70 mt-0.5">15/3 · 推荐</span>
+        </button>
+        <button type="button" data-mode="classic" class="mode-tab py-2 rounded-xl text-xs sm:text-sm flex flex-col items-center leading-tight">
+          <span>经典</span>
+          <span class="text-[10px] opacity-70 mt-0.5">25/5</span>
+        </button>
+        <button type="button" data-mode="deep" class="mode-tab py-2 rounded-xl text-xs sm:text-sm flex flex-col items-center leading-tight">
+          <span>深度</span>
+          <span class="text-[10px] opacity-70 mt-0.5">45/10</span>
+        </button>
+        <button type="button" data-mode="custom" class="mode-tab py-2 rounded-xl text-xs sm:text-sm flex flex-col items-center leading-tight">
+          <span>自定义</span>
+          <span class="text-[10px] opacity-70 mt-0.5" id="customTabLabel">设定</span>
+        </button>
+      </nav>
+
+      <!-- 自定义时长输入栏（仅在自定义模式显示） -->
+      <div id="customPanel" class="hidden w-full mb-5 p-3 rounded-2xl subtle-bg flex items-center justify-center gap-4 text-xs sm:text-sm">
+        <label class="flex items-center gap-1.5 text-secondary">
+          专注
+          <input id="customFocusInput" type="number" min="1" max="120" value="20"
+            class="w-14 px-2 py-1 rounded-lg text-center tabular-nums card focus:outline-none" />
+          分
+        </label>
+        <label class="flex items-center gap-1.5 text-secondary">
+          休息
+          <input id="customBreakInput" type="number" min="1" max="30" value="5"
+            class="w-14 px-2 py-1 rounded-lg text-center tabular-nums card focus:outline-none" />
+          分
+        </label>
+        <button id="applyCustomBtn" type="button" class="px-3 py-1.5 rounded-lg btn-primary text-xs font-medium">
+          应用
+        </button>
+      </div>
+
+      <!-- 防走神：本次小目标单行输入 -->
+      <div class="w-full mb-6">
+        <input id="goalInput" type="text" maxlength="60"
+          placeholder="写下这15分钟只想搞定的一个小任务..."
+          class="w-full input-clean py-2 text-center text-sm sm:text-base placeholder:text-xs sm:placeholder:text-sm" />
+      </div>
+
+      <!-- SVG 环形进度条与倒计时数字 -->
+      <div class="relative w-60 h-60 sm:w-64 sm:h-64 flex items-center justify-center mb-6 select-none">
+        <svg class="w-full h-full -rotate-90" viewBox="0 0 220 220" aria-hidden="true">
+          <circle class="ring-track" cx="110" cy="110" r="96" fill="none" stroke-width="8" />
+          <circle id="progressRing" class="ring-progress" cx="110" cy="110" r="96" fill="none"
+            stroke-width="8" stroke-linecap="round"
+            stroke-dasharray="603.1858" stroke-dashoffset="0" />
+        </svg>
+
+        <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+          <span id="phaseBadge" class="text-xs px-2.5 py-0.5 rounded-full badge-accent font-medium mb-2">
+            准备开始
+          </span>
+          <div id="timeDisplay" class="text-5xl sm:text-6xl font-semibold tracking-tight tabular-nums leading-none">
+            15:00
+          </div>
+          <span id="subStatusText" class="text-xs text-muted mt-3">
+            专注于当下这一小步
+          </span>
+        </div>
+      </div>
+
+      <!-- 核心控制按钮 -->
+      <div class="w-full flex items-center justify-center gap-3 mb-4">
+        <button id="resetBtn" type="button" title="重置当前倒计时 (R)"
+          class="p-3.5 rounded-2xl btn-secondary text-secondary" aria-label="重置">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+        </button>
+
+        <button id="startPauseBtn" type="button"
+          class="flex-1 max-w-[180px] py-3.5 px-6 rounded-2xl btn-primary font-medium text-base tracking-wide shadow-sm">
+          开始专注
+        </button>
+
+        <button id="skipBtn" type="button" title="跳过至休息/下一轮"
+          class="p-3.5 rounded-2xl btn-secondary text-secondary" aria-label="跳过当前阶段">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="5 4 15 12 5 20 5 4"></polygon>
+            <line x1="19" y1="5" x2="19" y2="19"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- 专注结束温和微提示卡片（非阻塞） -->
+      <div id="finishToast" class="hidden w-full mt-2 p-4 rounded-2xl badge-accent border border-theme animate-toast">
+        <p id="finishToastText" class="text-xs sm:text-sm leading-relaxed mb-3" style="color: var(--text-primary);">
+          这轮微专注已完成！合上材料用 20 秒回想一个刚才的核心点，然后起身喝水或远眺 3 分钟。
+        </p>
+        <div class="flex items-center gap-2">
+          <button id="toastPrimaryBtn" type="button" class="px-3.5 py-1.5 rounded-xl btn-primary text-xs font-medium">
+            开始休息
+          </button>
+          <button id="toastSecondaryBtn" type="button" class="px-3.5 py-1.5 rounded-xl btn-secondary text-xs font-medium">
+            再来一轮
+          </button>
+          <button id="toastCloseBtn" type="button" class="ml-auto text-xs text-muted hover:text-secondary">
+            知道了
+          </button>
+        </div>
+      </div>
+
+      <!-- 今日统计与进度小圆点 -->
+      <div class="w-full pt-5 mt-5 border-t border-theme flex flex-col items-center gap-2.5">
+        <div class="flex items-center justify-center gap-4 text-xs text-secondary">
+          <span>今日已完成 <strong id="todayRounds" class="tabular-nums font-semibold" style="color: var(--text-primary);">0</strong> 轮</span>
+          <span class="opacity-30">|</span>
+          <span>累计专注 <strong id="todayMinutes" class="tabular-nums font-semibold" style="color: var(--text-primary);">0</strong> 分钟</span>
+        </div>
+        <div id="progressDots" class="flex flex-wrap items-center justify-center gap-1.5" aria-label="今日完成进度">
+          <!-- 动态生成小圆点 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 右侧/下方轻量可折叠模块：杂念暂存纸 -->
+    <aside class="w-full max-w-md lg:max-w-xs card rounded-3xl p-5 sm:p-6 self-center lg:self-start">
+      <div class="flex items-center justify-between">
+        <button id="toggleNotesBtn" type="button" class="flex items-center gap-2 text-left group">
+          <h2 class="text-sm font-semibold">杂念暂存纸</h2>
+          <span id="notesCountBadge" class="text-[11px] px-1.5 py-0.5 rounded-full subtle-bg text-secondary tabular-nums">0</span>
+          <svg id="notesChevron" class="w-4 h-4 text-muted transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+        <button id="clearNotesBtn" type="button" class="text-xs text-muted hover:text-secondary transition">
+          清空
+        </button>
+      </div>
+
+      <div id="notesBody" class="collapse-content mt-3" style="max-height: 460px; opacity: 1;">
+        <p class="text-xs text-muted mb-3 leading-relaxed">
+          复习时冒出无关念头？花 3 秒写下来清空大脑，学完再处理。
+        </p>
+
+        <form id="noteForm" class="flex items-center gap-2 mb-3">
+          <input id="noteInput" type="text" maxlength="80"
+            placeholder="记下一个念头，按回车..."
+            class="flex-1 px-3 py-2 rounded-xl subtle-bg text-xs sm:text-sm focus:outline-none focus:ring-1"
+            style="color: var(--text-primary);" />
+          <button type="submit" class="px-3 py-2 rounded-xl btn-secondary text-xs font-medium shrink-0">
+            记下
+          </button>
+        </form>
+
+        <ul id="notesList" class="notes-list max-h-60 overflow-y-auto space-y-2 pr-1">
+          <!-- 动态渲染杂念列表 -->
+        </ul>
+        <p id="notesEmptyHint" class="text-xs text-muted text-center py-4">
+          暂时很清爽，没有杂念。
+        </p>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- 底部低调快捷键提示 -->
+  <footer class="w-full max-w-4xl mt-8 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted">
+    <span>所有记录仅保存在本地浏览器，无需登录</span>
+    <span class="hidden sm:inline">快捷键：<kbd class="px-1.5 py-0.5 rounded subtle-bg">空格</kbd> 开始/暂停 · <kbd class="px-1.5 py-0.5 rounded subtle-bg">R</kbd> 重置</span>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- 常量与默认配置 ----------
+      const CIRCUMFERENCE = 2 * Math.PI * 96; // r = 96 -> ~603.1858
+      const MODES = {
+        micro:   { label: '微专注', focus: 15, rest: 3 },
+        classic: { label: '经典',   focus: 25, rest: 5 },
+        deep:    { label: '深度',   focus: 45, rest: 10 },
+        custom:  { label: '自定义', focus: 20, rest: 5 }
+      };
+
+      const STORAGE_KEYS = {
+        theme: 'microfocus_theme_v1',
+        muted: 'microfocus_muted_v1',
+        goal: 'microfocus_goal_v1',
+        notes: 'microfocus_notes_v1',
+        stats: 'microfocus_stats_v1',
+        custom: 'microfocus_custom_v1',
+        notesOpen: 'microfocus_notes_open_v1'
+      };
+
+      // ---------- 状态变量 ----------
+      let currentMode = 'micro';
+      let currentPhase = 'focus'; // 'focus' | 'break'
+      let isRunning = false;
+      let totalSeconds = MODES.micro.focus * 60;
+      let remainingSeconds = totalSeconds;
+      let endTimeMs = null;
+      let timerInterval = null;
+      let audioCtx = null;
+
+      let isMuted = false;
+      let notifyEnabled = false;
+      let notesOpen = true;
+      let notes = [];
+      let stats = { date: getTodayStr(), rounds: 0, minutes: 0 };
+
+      // ---------- DOM 引用 ----------
+      const bodyEl = document.body;
+      const timeDisplay = document.getElementById('timeDisplay');
+      const phaseBadge = document.getElementById('phaseBadge');
+      const subStatusText = document.getElementById('subStatusText');
+      const progressRing = document.getElementById('progressRing');
+      const startPauseBtn = document.getElementById('startPauseBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const skipBtn = document.getElementById('skipBtn');
+
+      const modeTabs = document.querySelectorAll('.mode-tab');
+      const customPanel = document.getElementById('customPanel');
+      const customFocusInput = document.getElementById('customFocusInput');
+      const customBreakInput = document.getElementById('customBreakInput');
+      const applyCustomBtn = document.getElementById('applyCustomBtn');
+      const customTabLabel = document.getElementById('customTabLabel');
+
+      const goalInput = document.getElementById('goalInput');
+      const themeBtn = document.getElementById('themeBtn');
+      const moonIcon = document.getElementById('moonIcon');
+      const sunIcon = document.getElementById('sunIcon');
+
+      const muteBtn = document.getElementById('muteBtn');
+      const soundOnIcon = document.getElementById('soundOnIcon');
+      const soundOffIcon = document.getElementById('soundOffIcon');
+      const muteLabel = document.getElementById('muteLabel');
+      const testSoundBtn = document.getElementById('testSoundBtn');
+
+      const notifyBtn = document.getElementById('notifyBtn');
+      const notifyLabel = document.getElementById('notifyLabel');
+
+      const finishToast = document.getElementById('finishToast');
+      const finishToastText = document.getElementById('finishToastText');
+      const toastPrimaryBtn = document.getElementById('toastPrimaryBtn');
+      const toastSecondaryBtn = document.getElementById('toastSecondaryBtn');
+      const toastCloseBtn = document.getElementById('toastCloseBtn');
+
+      const todayRoundsEl = document.getElementById('todayRounds');
+      const todayMinutesEl = document.getElementById('todayMinutes');
+      const progressDotsEl = document.getElementById('progressDots');
+
+      const toggleNotesBtn = document.getElementById('toggleNotesBtn');
+      const notesChevron = document.getElementById('notesChevron');
+      const notesBody = document.getElementById('notesBody');
+      const noteForm = document.getElementById('noteForm');
+      const noteInput = document.getElementById('noteInput');
+      const notesList = document.getElementById('notesList');
+      const notesEmptyHint = document.getElementById('notesEmptyHint');
+      const notesCountBadge = document.getElementById('notesCountBadge');
+      const clearNotesBtn = document.getElementById('clearNotesBtn');
+
+      // ---------- 工具函数 ----------
+      function getTodayStr() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function formatTime(sec) {
+        const safeSec = Math.max(0, Math.ceil(sec));
+        const m = Math.floor(safeSec / 60);
+        const s = safeSec % 60;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      function safeReadStorage(key, fallback) {
+        try {
+          const val = localStorage.getItem(key);
+          return val !== null ? JSON.parse(val) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function safeWriteStorage(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {
+          // 忽略隐私模式或配额限制
+        }
+      }
+
+      // ---------- Web Audio API 柔和提示音 ----------
+      function playChime(type = 'focus-end') {
+        if (isMuted) return;
+        try {
+          if (!audioCtx) {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContext) return;
+            audioCtx = new AudioContext();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+
+          const now = audioCtx.currentTime;
+          const freqs = type === 'break-end' ? [523.25, 659.25] : [659.25, 523.25, 392.0];
+
+          freqs.forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.16);
+
+            gain.gain.setValueAtTime(0.0001, now + idx * 0.16);
+            gain.gain.exponentialRampToValueAtTime(0.12, now + idx * 0.16 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.16 + 0.65);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.16);
+            osc.stop(now + idx * 0.16 + 0.7);
+          });
+        } catch (e) {
+          // 静默降级
+        }
+      }
+
+      // ---------- 桌面通知 ----------
+      function sendNotification(title, body) {
+        if (!notifyEnabled || !('Notification' in window) || Notification.permission !== 'granted') {
+          return;
+        }
+        try {
+          new Notification(title, { body, silent: true });
+        } catch (e) {
+          // 忽略浏览器限制
+        }
+      }
+
+      function updateNotifyUI() {
+        if (!('Notification' in window)) {
+          notifyBtn.classList.add('hidden');
+          return;
+        }
+        if (Notification.permission === 'granted' && notifyEnabled) {
+          notifyLabel.textContent = '已开启';
+          notifyBtn.style.color = 'var(--accent)';
+        } else if (Notification.permission === 'denied') {
+          notifyLabel.textContent = '已禁用';
+          notifyBtn.style.color = '';
+        } else {
+          notifyLabel.textContent = '通知';
+          notifyBtn.style.color = '';
+        }
+      }
+
+      // ---------- 渲染计时器与状态 ----------
+      function updateDisplay() {
+        const formatted = formatTime(remainingSeconds);
+        timeDisplay.textContent = formatted;
+
+        const progress = totalSeconds > 0 ? (remainingSeconds / totalSeconds) : 0;
+        const offset = CIRCUMFERENCE * (1 - Math.max(0, Math.min(1, progress)));
+        progressRing.style.strokeDashoffset = offset.toFixed(2);
+
+        bodyEl.setAttribute('data-phase', currentPhase);
+
+        if (isRunning) {
+          startPauseBtn.textContent = '暂停';
+          phaseBadge.textContent = currentPhase === 'focus' ? '专注中' : '短休恢复';
+          subStatusText.textContent = currentPhase === 'focus'
+            ? (goalInput.value.trim() ? '正推进当前小目标' : '保持呼吸，别切标签页')
+            : '起身喝口水，远眺放松眼睛';
+          document.title = `${formatted} · ${currentPhase === 'focus' ? MODES[currentMode].label : '短休中'}`;
+        } else {
+          const isFresh = remainingSeconds === totalSeconds;
+          startPauseBtn.textContent = isFresh
+            ? (currentPhase === 'focus' ? '开始专注' : '开始休息')
+            : '继续';
+          phaseBadge.textContent = isFresh
+            ? (currentPhase === 'focus' ? '准备开始' : '准备休息')
+            : '已暂停';
+          subStatusText.textContent = isFresh
+            ? (currentPhase === 'focus' ? `本轮 ${MODES[currentMode].focus} 分钟，轻松启动` : `放松 ${MODES[currentMode].rest} 分钟`)
+            : '随时点击继续';
+          document.title = `${formatted} · ${MODES[currentMode].label}`;
+        }
+      }
+
+      // ---------- 计时控制逻辑（基于 Date.now() 防漂移） ----------
+      function startTimer() {
+        if (isRunning) return;
+        hideFinishToast();
+        isRunning = true;
+        endTimeMs = Date.now() + remainingSeconds * 1000;
+        updateDisplay();
+
+        timerInterval = setInterval(() => {
+          const diffSec = (endTimeMs - Date.now()) / 1000;
+          if (diffSec <= 0) {
+            remainingSeconds = 0;
+            updateDisplay();
+            handlePhaseComplete();
+          } else {
+            remainingSeconds = diffSec;
+            updateDisplay();
+          }
+        }, 250);
+      }
+
+      function pauseTimer() {
+        if (!isRunning) return;
+        isRunning = false;
+        clearInterval(timerInterval);
+        timerInterval = null;
+        if (endTimeMs) {
+          remainingSeconds = Math.max(0, (endTimeMs - Date.now()) / 1000);
+          endTimeMs = null;
+        }
+        updateDisplay();
+      }
+
+      function toggleStartPause() {
+        if (isRunning) {
+          pauseTimer();
+        } else {
+          startTimer();
+        }
+      }
+
+      function resetTimer() {
+        pauseTimer();
+        hideFinishToast();
+        totalSeconds = (currentPhase === 'focus' ? MODES[currentMode].focus : MODES[currentMode].rest) * 60;
+        remainingSeconds = totalSeconds;
+        updateDisplay();
+      }
+
+      function switchPhase(phase, autoStart = false) {
+        pauseTimer();
+        currentPhase = phase;
+        totalSeconds = (currentPhase === 'focus' ? MODES[currentMode].focus : MODES[currentMode].rest) * 60;
+        remainingSeconds = totalSeconds;
+        updateDisplay();
+        if (autoStart) {
+          startTimer();
+        }
+      }
+
+      function handlePhaseComplete() {
+        pauseTimer();
+
+        if (currentPhase === 'focus') {
+          const doneMin = MODES[currentMode].focus;
+          ensureTodayStats();
+          stats.rounds += 1;
+          stats.minutes += doneMin;
+          safeWriteStorage(STORAGE_KEYS.stats, stats);
+          renderStats();
+
+          playChime('focus-end');
+          sendNotification('这轮专注已完成！', '合上材料回想 20 秒核心点，然后起身喝水或远眺休息吧。');
+
+          finishToastText.textContent = `这轮微专注已完成！合上材料用 20 秒回想一个刚才的核心点，然后起身喝水或远眺 ${MODES[currentMode].rest} 分钟。`;
+          toastPrimaryBtn.textContent = '开始休息';
+          toastSecondaryBtn.textContent = '再来一轮';
+          finishToast.classList.remove('hidden');
+
+          // 切换到休息准备态
+          currentPhase = 'break';
+          totalSeconds = MODES[currentMode].rest * 60;
+          remainingSeconds = totalSeconds;
+          updateDisplay();
+        } else {
+          playChime('break-end');
+          sendNotification('休息结束', '准备好进入下一轮微专注了吗？');
+
+          finishToastText.textContent = '短休恢复完成！活动一下肩膀，准备开始下一轮微专注。';
+          toastPrimaryBtn.textContent = '开始下一轮';
+          toastSecondaryBtn.textContent = '再休一下';
+          finishToast.classList.remove('hidden');
+
+          currentPhase = 'focus';
+          totalSeconds = MODES[currentMode].focus * 60;
+          remainingSeconds = totalSeconds;
+          updateDisplay();
+        }
+      }
+
+      function hideFinishToast() {
+        finishToast.classList.add('hidden');
+      }
+
+      // ---------- 模式切换 ----------
+      function selectMode(modeKey) {
+        if (!MODES[modeKey]) return;
+        currentMode = modeKey;
+        modeTabs.forEach(tab => {
+          tab.classList.toggle('active', tab.dataset.mode === modeKey);
+        });
+        customPanel.classList.toggle('hidden', modeKey !== 'custom');
+        switchPhase('focus', false);
+      }
+
+      function applyCustomTime() {
+        const f = Math.min(120, Math.max(1, parseInt(customFocusInput.value, 10) || 20));
+        const r = Math.min(30, Math.max(1, parseInt(customBreakInput.value, 10) || 5));
+        customFocusInput.value = f;
+        customBreakInput.value = r;
+        MODES.custom.focus = f;
+        MODES.custom.rest = r;
+        customTabLabel.textContent = `${f}/${r}`;
+        safeWriteStorage(STORAGE_KEYS.custom, { focus: f, rest: r });
+        if (currentMode === 'custom') {
+          switchPhase('focus', false);
+        }
+      }
+
+      // ---------- 今日统计 ----------
+      function ensureTodayStats() {
+        const today = getTodayStr();
+        if (stats.date !== today) {
+          stats = { date: today, rounds: 0, minutes: 0 };
+          safeWriteStorage(STORAGE_KEYS.stats, stats);
+        }
+      }
+
+      function renderStats() {
+        ensureTodayStats();
+        todayRoundsEl.textContent = stats.rounds;
+        todayMinutesEl.textContent = stats.minutes;
+
+        progressDotsEl.innerHTML = '';
+        const dotCount = Math.max(8, stats.rounds);
+        for (let i = 0; i < dotCount; i++) {
+          const dot = document.createElement('span');
+          dot.className = 'dot' + (i < stats.rounds ? ' filled' : '');
+          dot.title = i < stats.rounds ? `已完成第 ${i + 1} 轮` : '待完成';
+          progressDotsEl.appendChild(dot);
+        }
+      }
+
+      // ---------- 杂念暂存纸 ----------
+      function renderNotes() {
+        notesList.innerHTML = '';
+        notesCountBadge.textContent = notes.filter(n => !n.done).length;
+        notesEmptyHint.classList.toggle('hidden', notes.length > 0);
+        clearNotesBtn.classList.toggle('hidden', notes.length === 0);
+
+        notes.forEach((item, index) => {
+          const li = document.createElement('li');
+          li.className = 'flex items-start gap-2 p-2 rounded-xl subtle-bg text-xs sm:text-sm';
+
+          const checkbox = document.createElement('input');
+          checkbox.type = 'checkbox';
+          checkbox.checked = !!item.done;
+          checkbox.className = 'mt-1 accent-[#5F7A61] cursor-pointer';
+          checkbox.addEventListener('change', () => {
+            notes[index].done = checkbox.checked;
+            safeWriteStorage(STORAGE_KEYS.notes, notes);
+            renderNotes();
+          });
+
+          const text = document.createElement('span');
+          text.textContent = item.text;
+          text.className = 'flex-1 break-words leading-snug ' + (item.done ? 'line-through text-muted' : '');
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.textContent = '×';
+          delBtn.title = '删除这条';
+          delBtn.className = 'text-muted hover:text-secondary px-1 leading-none text-base';
+          delBtn.addEventListener('click', () => {
+            notes.splice(index, 1);
+            safeWriteStorage(STORAGE_KEYS.notes, notes);
+            renderNotes();
+          });
+
+          li.appendChild(checkbox);
+          li.appendChild(text);
+          li.appendChild(delBtn);
+          notesList.appendChild(li);
+        });
+      }
+
+      function applyNotesCollapse() {
+        if (notesOpen) {
+          notesBody.style.maxHeight = '460px';
+          notesBody.style.opacity = '1';
+          notesChevron.style.transform = 'rotate(0deg)';
+        } else {
+          notesBody.style.maxHeight = '0px';
+          notesBody.style.opacity = '0';
+          notesChevron.style.transform = 'rotate(-90deg)';
+        }
+      }
+
+      // ---------- 主题与静音 ----------
+      function applyTheme(theme) {
+        bodyEl.setAttribute('data-theme', theme);
+        moonIcon.classList.toggle('hidden', theme === 'dark');
+        sunIcon.classList.toggle('hidden', theme === 'light');
+      }
+
+      function applyMuteUI() {
+        soundOnIcon.classList.toggle('hidden', isMuted);
+        soundOffIcon.classList.toggle('hidden', !isMuted);
+        muteLabel.textContent = isMuted ? '已静音' : '声音开';
+      }
+
+      // ---------- 事件绑定 ----------
+      startPauseBtn.addEventListener('click', toggleStartPause);
+      resetBtn.addEventListener('click', resetTimer);
+      skipBtn.addEventListener('click', () => {
+        hideFinishToast();
+        switchPhase(currentPhase === 'focus' ? 'break' : 'focus', false);
+      });
+
+      modeTabs.forEach(tab => {
+        tab.addEventListener('click', () => selectMode(tab.dataset.mode));
+      });
+
+      applyCustomBtn.addEventListener('click', applyCustomTime);
+
+      toastPrimaryBtn.addEventListener('click', () => {
+        hideFinishToast();
+        startTimer();
+      });
+
+      toastSecondaryBtn.addEventListener('click', () => {
+        hideFinishToast();
+        switchPhase(currentPhase === 'focus' ? 'break' : 'focus', true);
+      });
+
+      toastCloseBtn.addEventListener('click', hideFinishToast);
+
+      goalInput.addEventListener('input', () => {
+        safeWriteStorage(STORAGE_KEYS.goal, goalInput.value);
+      });
+
+      themeBtn.addEventListener('click', () => {
+        const next = bodyEl.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        applyTheme(next);
+        safeWriteStorage(STORAGE_KEYS.theme, next);
+      });
+
+      muteBtn.addEventListener('click', () => {
+        isMuted = !isMuted;
+        applyMuteUI();
+        safeWriteStorage(STORAGE_KEYS.muted, isMuted);
+      });
+
+      testSoundBtn.addEventListener('click', () => {
+        const prev = isMuted;
+        isMuted = false;
+        playChime('focus-end');
+        isMuted = prev;
+      });
+
+      notifyBtn.addEventListener('click', () => {
+        if (!('Notification' in window)) return;
+        if (Notification.permission === 'granted') {
+          notifyEnabled = !notifyEnabled;
+          updateNotifyUI();
+        } else if (Notification.permission !== 'denied') {
+          Notification.requestPermission().then(perm => {
+            notifyEnabled = (perm === 'granted');
+            updateNotifyUI();
+          });
+        }
+      });
+
+      toggleNotesBtn.addEventListener('click', () => {
+        notesOpen = !notesOpen;
+        applyNotesCollapse();
+        safeWriteStorage(STORAGE_KEYS.notesOpen, notesOpen);
+      });
+
+      noteForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = noteInput.value.trim();
+        if (!text) return;
+        notes.unshift({ text, done: false });
+        noteInput.value = '';
+        safeWriteStorage(STORAGE_KEYS.notes, notes);
+        renderNotes();
+      });
+
+      clearNotesBtn.addEventListener('click', () => {
+        notes = [];
+        safeWriteStorage(STORAGE_KEYS.notes, notes);
+        renderNotes();
+      });
+
+      // 键盘快捷键：空格（开始/暂停），R（重置）
+      document.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea') return;
+
+        if (e.code === 'Space') {
+          e.preventDefault();
+          toggleStartPause();
+        } else if (e.key === 'r' || e.key === 'R') {
+          resetTimer();
+        }
+      });
+
+      // 切回页面时立即校准显示
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && isRunning && endTimeMs) {
+          const diffSec = (endTimeMs - Date.now()) / 1000;
+          if (diffSec <= 0) {
+            remainingSeconds = 0;
+            updateDisplay();
+            handlePhaseComplete();
+          } else {
+            remainingSeconds = diffSec;
+            updateDisplay();
+          }
+        }
+      });
+
+      // ---------- 初始化读取本地存储 ----------
+      function init() {
+        const savedTheme = safeReadStorage(STORAGE_KEYS.theme, 'light');
+        applyTheme(savedTheme);
+
+        isMuted = safeReadStorage(STORAGE_KEYS.muted, false);
+        applyMuteUI();
+
+        goalInput.value = safeReadStorage(STORAGE_KEYS.goal, '');
+        notes = safeReadStorage(STORAGE_KEYS.notes, []);
+        notesOpen = safeReadStorage(STORAGE_KEYS.notesOpen, true);
+        applyNotesCollapse();
+        renderNotes();
+
+        const savedCustom = safeReadStorage(STORAGE_KEYS.custom, null);
+        if (savedCustom && savedCustom.focus && savedCustom.rest) {
+          MODES.custom.focus = savedCustom.focus;
+          MODES.custom.rest = savedCustom.rest;
+          customFocusInput.value = savedCustom.focus;
+          customBreakInput.value = savedCustom.rest;
+          customTabLabel.textContent = `${savedCustom.focus}/${savedCustom.rest}`;
+        }
+
+        stats = safeReadStorage(STORAGE_KEYS.stats, { date: getTodayStr(), rounds: 0, minutes: 0 });
+        renderStats();
+
+        progressRing.setAttribute('stroke-dasharray', CIRCUMFERENCE.toFixed(4));
+        updateNotifyUI();
+        updateDisplay();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
